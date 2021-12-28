@@ -19,36 +19,12 @@ Le ransomware utilise aussi souvent le réseau, soit pour se propager, soit pour
 
 ## Fonctionnement global du ransomware
 
-```flow
-st=>start: ./ransom
-e=>end: return
-usage=>parallel: usage( )
-fin=>end: return
-c1=>condition: argc < 2 ? 
-c2=>condition: argc == 2 ?
-enc=>operation: ENCRYPT = 1
-dec=>operation: ENCRYPT = 0
-getDir=>operation: dir == argv[1]
-getDir2=>operation: dir == argv[1]
-encDir=>parallel: encDir(dir, key)
-c3=>condition: argc == 3 ?
-getKeyArg=>operation: key == argv[2]
-getKeyOnline=>operation: key == getKey( )
-
-st->c1
-c1(yes)->usage
-usage(path1, bottom)->e
-c1(no)->c2
-c2(yes)->enc->getDir
-getDir->getKeyOnline
-getKeyOnline->encDir
-c2(no)->c3
-c3(yes)->dec->getDir2->getKeyArg
-getKeyArg->encDir
-encDir(path2,bottom)->fin
-```
-
-
+- si aucun argument n'est donné, montre comment utiliser le ransomware
+- le ransomware reçoit la clef (par argument ou avec le réseau)
+- le ransomware génère un ID si la clef est reçue en ligne
+- le programme se met en mode déchiffrement si la clef est donnée en argument
+- le programme utilise le deuxième argument comme cible à chiffrer ou déchiffrer 
+- le ransomware affiche l'ID en expliquant comment recevoir la clef
 
 Le ransomware fonctionne comme ceci en ligne de commande : `./ransom <path> [key]`
 
