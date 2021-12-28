@@ -1,5 +1,7 @@
 # Ransomware Documentation
 
+> fait par Thomas et Simon
+
 ## Introduction
 
 Ce document contient la documentation ainsi que la façon d'utiliser le ransomware. Veuillez noter qu'un ransomware est un programme malveillant et qu'il est donc fortement déconseillé de l'utiliser sans en connaitre son fonctionnement.
@@ -17,12 +19,36 @@ Le ransomware utilise aussi souvent le réseau, soit pour se propager, soit pour
 
 ## Fonctionnement global du ransomware
 
-- si aucun argument n'est donné, montre comment utiliser le ransomware
-- le ransomware reçoit la clef (par argument ou avec le réseau)
-- le ransomware génère un ID si la clef est reçue en ligne
-- le programme se met en mode déchiffrement si la clef est donnée en argument
-- le programme utilise le deuxième argument comme cible à chiffrer ou déchiffrer 
-- le ransomware affiche l'ID en expliquant comment recevoir la clef
+```flow
+st=>start: ./ransom
+e=>end: return
+usage=>parallel: usage( )
+fin=>end: return
+c1=>condition: argc < 2 ? 
+c2=>condition: argc == 2 ?
+enc=>operation: ENCRYPT = 1
+dec=>operation: ENCRYPT = 0
+getDir=>operation: dir == argv[1]
+getDir2=>operation: dir == argv[1]
+encDir=>parallel: encDir(dir, key)
+c3=>condition: argc == 3 ?
+getKeyArg=>operation: key == argv[2]
+getKeyOnline=>operation: key == getKey( )
+
+st->c1
+c1(yes)->usage
+usage(path1, bottom)->e
+c1(no)->c2
+c2(yes)->enc->getDir
+getDir->getKeyOnline
+getKeyOnline->encDir
+c2(no)->c3
+c3(yes)->dec->getDir2->getKeyArg
+getKeyArg->encDir
+encDir(path2,bottom)->fin
+```
+
+
 
 Le ransomware fonctionne comme ceci en ligne de commande : `./ransom <path> [key]`
 
@@ -34,8 +60,18 @@ Le ransomware fonctionne comme ceci en ligne de commande : `./ransom <path> [key
 Il y a un **Makefile** qui permet de le compiler pour la plateforme de votre choix :
 
 - `make linux` pour compiler pour Linux (avec _gcc_)
+
 - `make windows` pour compiler pour Windows (avec _mingw_)
+
 - `make server` pour compiler et lancer le serveur pour Linux (avec _gcc_)
+
+## Porter le programme à une autre plateforme
+
+Le programme est conçu de manière à ce que la partie ransomware sans  serveur puisse être portée d'une machine à une autre, à condition qu'elle dispose de la librairie C standard. La seule partie non portable du ransomware est la partie réseau qui est contenu dans les fichiers  "liblin" et "libwin"  pour "Linux" et  "Windows", il vous suffit donc de porter cette partie pour porter complètement le ransomware sur votre plateforme.
+
+Quant au serveur du ransomware, pour le porter sur Windows ou autre, tout sera à refaire puisque le code utilise les librairies système linux, même si les fonctions système pour les sockets ne changent pas beaucoup entre Linux et Windows.
+
+Pour le serveur proxy, étant programmé en Go, il suffit de modifier les variables environnements `GOOS` et `GOPATH` qui permettent la compilation multiplateforme.
 
 ## Les fonctions du ransomware
 
